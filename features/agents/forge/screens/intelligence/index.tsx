@@ -3,7 +3,7 @@ import { ForgeNavBar } from "@/features/agents/forge/components/ForgeNavBar";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet } from "react-native";
-import { Awareness } from "./Awareness";
+import { Conditions } from "./Conditions";
 import { Confidence } from "./Confidence";
 import { Earnings } from "./Earnings";
 import { SignalWeights } from "./SignalWeights";
@@ -54,7 +54,7 @@ export default function Intelligence() {
             handleDismiss={handleDismiss}
           />
 
-          <Awareness
+          <Conditions
             visibleAdvisories={visibleAdvisories}
             bullRegimeBehavior={state.bullRegimeBehavior}
             bearRegimeBehavior={state.bearRegimeBehavior}

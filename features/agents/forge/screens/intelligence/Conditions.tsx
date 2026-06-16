@@ -9,7 +9,7 @@ import {
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
-interface AwarenessProps {
+interface ConditionsProps {
   visibleAdvisories: FrameAdvisory[];
   bullRegimeBehavior: RegimeBehavior | null;
   bearRegimeBehavior: RegimeBehavior | null;
@@ -38,28 +38,30 @@ const BEHAVIOR_OPTIONS: {
   {
     value: RegimeBehavior.SIZE_DOWN,
     label: "Size Down",
-    description: "Reduces position size. Resumes full size when regime normalizes.",
+    description:
+      "Reduces position size. Resumes full size when regime normalizes.",
   },
   {
     value: RegimeBehavior.PAUSE,
     label: "Pause",
-    description: "Halts all proposals. Resumes automatically when regime improves.",
+    description:
+      "Halts all proposals. Resumes automatically when regime improves.",
   },
 ];
 
-export const Awareness = ({
+export const Conditions = ({
   visibleAdvisories,
   bullRegimeBehavior,
   bearRegimeBehavior,
   updateField,
   handleDismiss,
-}: AwarenessProps) => {
+}: ConditionsProps) => {
   return (
     <ForgeSection
-      title="Market Awareness"
+      title="Market Conditions"
       subtitle="How should your agent respond to market conditions?"
       tooltip={{
-        title: "Market Awareness",
+        title: "Market Conditions",
         body: "Set your agent's behavior independently for bull and bear market regimes. No Change means it trades normally. Size Up increases position size and frequency. Size Down reduces position size. Pause halts all proposals until the regime changes.",
       }}
     >
