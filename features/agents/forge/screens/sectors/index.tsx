@@ -1,15 +1,16 @@
 import { useWizard } from "@/context/WizardContext";
 import { ForgeNavBar } from "@/features/agents/forge/components/ForgeNavBar";
 import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
-import { TickerTagInput } from "@/features/agents/forge/components/TickerTagInput";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Dividend } from "./Dividend";
+import { ExclusionList } from "./ExclusionList";
 import { MarketAwareness } from "./MarketAwareness";
 import { SectorGrid } from "./Sectors";
 import { ShortInterest } from "./ShortInterest";
 import { SubSectorExpansionPanel } from "./SubSectorExpansionPanel";
+import { Watchlist } from "./Watchlist";
 
 export default function Sectors() {
   const {
@@ -94,33 +95,19 @@ export default function Sectors() {
           />
 
           {/* Watchlist & exclusion */}
-          <ForgeSection
-            title="Custom Watchlist"
-            subtitle="Specific stocks your agent should focus on within its selected sectors."
-            locked={!combatComplete}
-            lockedMessage="Complete your Trading Profile first."
-          >
-            <TickerTagInput
-              label="Watchlist"
-              value={state.customWatchlist}
-              onChange={setCustomWatchlist}
-              overlappingTickers={state.exclusionList}
-            />
-          </ForgeSection>
+          <Watchlist
+            combatComplete={combatComplete}
+            exclusionList={state.exclusionList}
+            customWatchlist={state.customWatchlist}
+            setCustomWatchlist={setCustomWatchlist}
+          />
 
-          <ForgeSection
-            title="Exclusion List"
-            subtitle="Stocks your agent will never trade, regardless of signals."
-            locked={!combatComplete}
-            lockedMessage="Complete your Trading Profile first."
-          >
-            <TickerTagInput
-              label="Exclusions"
-              value={state.exclusionList}
-              onChange={setExclusionList}
-              overlappingTickers={state.customWatchlist}
-            />
-          </ForgeSection>
+          <ExclusionList
+            combatComplete={combatComplete}
+            exclusionList={state.exclusionList}
+            customWatchlist={state.customWatchlist}
+            setExclusionList={setExclusionList}
+          />
 
           {/* Dividend preference */}
           <Dividend
