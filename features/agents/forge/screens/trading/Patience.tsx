@@ -1,6 +1,7 @@
 import { Colors } from "@/constants/theme";
 import type { WizardState } from "@/context/WizardContext";
 import { ForgeOptionCard } from "@/features/agents/forge/components/ForgeOptionCard";
+import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
 import { CombatPatience } from "@/generated/graphql";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { StyleSheet, Text, View } from "react-native";
@@ -53,24 +54,33 @@ export const Patience = ({ combatPatience, updateField }: PatienceProps) => {
   const theme = Colors[useColorScheme()];
 
   return (
-    <View style={styles.subSection}>
-      {combatPatience && (
-        <Text style={[styles.hint, { color: theme.electricBlue }]}>
-          {PATIENCE_HINTS[combatPatience]}
-        </Text>
-      )}
-      <View style={styles.optionList}>
-        {PATIENCE_OPTIONS.map((opt) => (
-          <ForgeOptionCard
-            key={opt.value}
-            label={opt.label}
-            description={opt.description}
-            selected={combatPatience === opt.value}
-            onSelect={() => updateField("combatPatience", opt.value)}
-          />
-        ))}
+    <ForgeSection
+      title="Trading Patience"
+      subtitle="Set position hold time"
+      tooltip={{
+        title: "Trading Patience",
+        body: "Sets how long your agent must hold a position before exiting. Longer holds reduce Pattern Day Trading risk as defined by FINRA. For more information on Pattern Day Trading rules see: https://www.finra.org/investors/investing/investment-products/stocks/day-trading",
+      }}
+    >
+      <View style={styles.subSection}>
+        {combatPatience && (
+          <Text style={[styles.hint, { color: theme.electricBlue }]}>
+            {PATIENCE_HINTS[combatPatience]}
+          </Text>
+        )}
+        <View style={styles.optionList}>
+          {PATIENCE_OPTIONS.map((opt) => (
+            <ForgeOptionCard
+              key={opt.value}
+              label={opt.label}
+              description={opt.description}
+              selected={combatPatience === opt.value}
+              onSelect={() => updateField("combatPatience", opt.value)}
+            />
+          ))}
+        </View>
       </View>
-    </View>
+    </ForgeSection>
   );
 };
 

@@ -50,7 +50,8 @@ function isEmptyState(agent: Agent): boolean {
   return (
     !hasValue(agent.signalWeights) &&
     !hasValue(agent.confidenceThreshold) &&
-    !hasValue(agent.regimeAwareness) &&
+    !hasValue(agent.bullRegimeBehavior) &&
+    !hasValue(agent.bearRegimeBehavior) &&
     !hasValue(agent.earningsBehavior) &&
     !hasValue(agent.subSectors) &&
     !hasValue(agent.customWatchlist) &&
@@ -134,8 +135,13 @@ const AdvancedConfigSection = memo(function AdvancedConfigSection({
                   theme={theme}
                 />
                 <StatRow
-                  label="Regime Awareness"
-                  value={fmt(agent.regimeAwareness)}
+                  label="Bull Regime"
+                  value={fmt(agent.bullRegimeBehavior)}
+                  theme={theme}
+                />
+                <StatRow
+                  label="Bear Regime"
+                  value={fmt(agent.bearRegimeBehavior)}
                   theme={theme}
                 />
                 <StatRow

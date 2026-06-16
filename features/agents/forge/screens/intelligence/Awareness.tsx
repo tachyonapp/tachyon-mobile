@@ -4,14 +4,15 @@ import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
 import { FrameAdvisoryBanner } from "@/features/agents/forge/components/FrameAdvisoryBanner";
 import {
   FrameAdvisory,
-  RegimeAwareness,
+  RegimeBehavior,
 } from "@tachyonapp/tachyon-queue-types/config";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
 interface AwarenessProps {
   visibleAdvisories: FrameAdvisory[];
-  regimeAwareness: RegimeAwareness | null;
+  bullRegimeBehavior: RegimeBehavior | null;
+  bearRegimeBehavior: RegimeBehavior | null;
   updateField: <K extends keyof WizardState>(
     field: K,
     value: WizardState[K],
@@ -19,38 +20,37 @@ interface AwarenessProps {
   handleDismiss: (code: string) => void;
 }
 
-const REGIME_OPTIONS: {
-  value: RegimeAwareness;
+const BEHAVIOR_OPTIONS: {
+  value: RegimeBehavior;
   label: string;
   description: string;
 }[] = [
   {
-    value: RegimeAwareness.NO_CHANGE,
+    value: RegimeBehavior.NO_CHANGE,
     label: "No Change",
-    description: "Ignores broader market regime. Trades as normal regardless.",
+    description: "Trades at normal parameters regardless of market conditions.",
   },
   {
-    value: RegimeAwareness.REDUCE_SIZE_BEAR,
-    label: "Reduce Size in Bear Markets",
-    description:
-      "Scales down position sizes when the market is in a bearish trend.",
+    value: RegimeBehavior.SIZE_UP,
+    label: "Size Up",
+    description: "Increases position size and scan frequency.",
   },
   {
-    value: RegimeAwareness.STAND_DOWN_BEAR,
-    label: "Stand Down in Bear Markets",
-    description: "Pauses all trading when the market enters a bearish regime.",
+    value: RegimeBehavior.SIZE_DOWN,
+    label: "Size Down",
+    description: "Reduces position size. Resumes full size when regime normalizes.",
   },
   {
-    value: RegimeAwareness.INCREASE_AGGRESSION_BULL,
-    label: "Increase Aggression in Bull Markets",
-    description:
-      "Scales up position sizes and trade frequency during bullish conditions.",
+    value: RegimeBehavior.PAUSE,
+    label: "Pause",
+    description: "Halts all proposals. Resumes automatically when regime improves.",
   },
 ];
 
 export const Awareness = ({
   visibleAdvisories,
-  regimeAwareness,
+  bullRegimeBehavior,
+  bearRegimeBehavior,
   updateField,
   handleDismiss,
 }: AwarenessProps) => {
@@ -60,21 +60,50 @@ export const Awareness = ({
       subtitle="How should your agent respond to market conditions?"
       tooltip={{
         title: "Market Awareness",
-        body: "The market awareness settings control how your agent responds to different market conditions. No change means it trades as normal regardless of market regime. Reduce size in bear markets scales down positions when the market is in a bearish trend. Stand down in bear markets pauses all trading when the market enters a bearish regime. Increase aggression in bull markets scales up position sizes and trade frequency during bullish conditions.",
+        body: "Set your agent's behavior independently for bull and bear market regimes. No Change means it trades normally. Size Up increases position size and frequency. Size Down reduces position size. Pause halts all proposals until the regime changes.",
       }}
     >
       <View style={styles.container}>
-        {REGIME_OPTIONS.map((opt) => (
-          <ForgeOptionCard
-            key={opt.value}
-            label={opt.label}
-            description={opt.description}
-            selected={regimeAwareness === opt.value}
-            onSelect={() => updateField("regimeAwareness", opt.value)}
-          />
-        ))}
+        <ForgeSection
+          title="In Bull Markets"
+          subtitle="When the broad market is in a bullish regime"
+        >
+          <View style={styles.options}>
+            {BEHAVIOR_OPTIONS.map((opt) => (
+              <ForgeOptionCard
+                key={`bull-${opt.value}`}
+                label={opt.label}
+                description={opt.description}
+                selected={bullRegimeBehavior === opt.value}
+                onSelect={() => updateField("bullRegimeBehavior", opt.value)}
+              />
+            ))}
+          </View>
+        </ForgeSection>
+
+        <ForgeSection
+          title="In Bear Markets"
+          subtitle="When the broad market is in a bearish regime"
+        >
+          <View style={styles.options}>
+            {BEHAVIOR_OPTIONS.map((opt) => (
+              <ForgeOptionCard
+                key={`bear-${opt.value}`}
+                label={opt.label}
+                description={opt.description}
+                selected={bearRegimeBehavior === opt.value}
+                onSelect={() => updateField("bearRegimeBehavior", opt.value)}
+              />
+            ))}
+          </View>
+        </ForgeSection>
+
         {visibleAdvisories
-          .filter((a) => a.field === "regimeAwareness")
+          .filter(
+            (a) =>
+              a.field === "bullRegimeBehavior" ||
+              a.field === "bearRegimeBehavior",
+          )
           .map((a) => (
             <View key={a.code} style={styles.advisorySpacing}>
               <FrameAdvisoryBanner advisory={a} onDismiss={handleDismiss} />
@@ -87,8 +116,12 @@ export const Awareness = ({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 16,
+    gap: 24,
     marginTop: 20,
+  },
+  options: {
+    gap: 8,
+    marginTop: 12,
   },
   advisorySpacing: {
     marginTop: 8,

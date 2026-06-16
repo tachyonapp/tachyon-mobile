@@ -52,63 +52,26 @@ export default function TradingProfile() {
             <></>
           </ForgeSection>
 
-          <ForgeSection
-            title="Risk Attitude"
-            subtitle="Set risk tolerance"
-            tooltip={{
-              title: "Risk Attitude",
-              body: "Controls how large each position is relative to your agents's allocated capital.",
-            }}
-          >
-            <RiskProfile
-              riskAttitude={state.riskAttitude}
-              updateField={updateField}
-            />
-          </ForgeSection>
+          <RiskProfile
+            riskAttitude={state.riskAttitude}
+            updateField={updateField}
+          />
 
-          <ForgeSection
-            title="Trade Tempo"
-            subtitle="Set trading frequency"
-            tooltip={{
-              title: "Trading Tempo",
-              body: "Controls how often your agent looks for new opportunities.",
-            }}
-          >
-            <Tempo tradeTempo={state.tradeTempo} updateField={updateField} />
-          </ForgeSection>
+          <Tempo tradeTempo={state.tradeTempo} updateField={updateField} />
 
-          <ForgeSection
-            title="Trading Patience"
-            subtitle="Set position hold time"
-            tooltip={{
-              title: "Trading Patience",
-              body: "Sets how long your agent must hold a position before exiting. Longer holds reduce Pattern Day Trading risk as defined by FINRA. For more information on Pattern Day Trading rules see: https://www.finra.org/investors/investing/investment-products/stocks/day-trading",
-            }}
-          >
-            <Patience
-              combatPatience={state.combatPatience}
-              updateField={updateField}
-            />
-          </ForgeSection>
+          <Patience
+            combatPatience={state.combatPatience}
+            updateField={updateField}
+          />
 
-          <ForgeSection
-            title="Capital Allocation"
-            subtitle="How much capital should this agent deploy per position?"
-            tooltip={{
-              title: "Capital Allocation",
-              body: "This is the fixed dollar amount this agent can deploy in a single position. Your total allocated capital across all agents cannot exceed your account balance.",
-            }}
-            locked={!combatComplete}
-            lockedMessage="Set Trade Tempo first."
-          >
-            <Allocation
-              capitalAllocatedUsd={state.capitalAllocatedUsd}
-              updateField={updateField}
-              existingAllocationTotal={state.existingAllocationTotal}
-              userCashBalance={userCashBalance}
-              frameName={frameConfig?.gamifiedName ?? null}
-            />
-          </ForgeSection>
+          <Allocation
+            combatComplete={combatComplete}
+            capitalAllocatedUsd={state.capitalAllocatedUsd}
+            updateField={updateField}
+            existingAllocationTotal={state.existingAllocationTotal}
+            userCashBalance={userCashBalance}
+            frameName={frameConfig?.gamifiedName ?? null}
+          />
         </Pressable>
       </ScrollView>
 

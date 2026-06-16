@@ -99,7 +99,7 @@ import {
   type PositionSizingMethod,
   type ProposalCommunicationStyle,
   type RecoveryMode,
-  type RegimeAwareness,
+  type RegimeBehavior,
   type SectorDefinition,
   type SessionPreference,
   type ShortInterestSignal,
@@ -148,7 +148,8 @@ export interface WizardState {
   existingAllocationTotal: number; // fetched at wizard entry; not persisted
   signalWeights: SignalWeights;
   confidenceThreshold: ConfidenceThreshold | null;
-  regimeAwareness: RegimeAwareness | null;
+  bullRegimeBehavior: RegimeBehavior | null;
+  bearRegimeBehavior: RegimeBehavior | null;
   earningsBehavior: EarningsBehavior | null;
   subSectors: string[];
   customWatchlist: string[];
@@ -225,7 +226,8 @@ const EMPTY_STATE: WizardState = {
   // null/empty until a frame is selected
   signalWeights: { technicals: 0, news: 0, fundamentals: 0 },
   confidenceThreshold: null,
-  regimeAwareness: null,
+  bullRegimeBehavior: null,
+  bearRegimeBehavior: null,
   earningsBehavior: null,
   subSectors: [],
   customWatchlist: [],
@@ -343,8 +345,10 @@ function deserializeDraft(
       },
     confidenceThreshold:
       draft.confidenceThreshold ?? frameDefaults?.confidenceThreshold ?? null,
-    regimeAwareness:
-      draft.regimeAwareness ?? frameDefaults?.regimeAwareness ?? null,
+    bullRegimeBehavior:
+      draft.bullRegimeBehavior ?? frameDefaults?.bullRegimeBehavior ?? null,
+    bearRegimeBehavior:
+      draft.bearRegimeBehavior ?? frameDefaults?.bearRegimeBehavior ?? null,
     earningsBehavior:
       draft.earningsBehavior ?? frameDefaults?.earningsBehavior ?? null,
     subSectors: draft.subSectors ?? [],
@@ -447,7 +451,8 @@ export function WizardProvider({ children }: { children: ReactNode }) {
     state.frameName,
     state.signalWeights,
     state.confidenceThreshold,
-    state.regimeAwareness,
+    state.bullRegimeBehavior,
+    state.bearRegimeBehavior,
     state.earningsBehavior,
     state.riskAttitude,
     state.tradeTempo,
@@ -588,7 +593,8 @@ export function WizardProvider({ children }: { children: ReactNode }) {
         // frame-determined defaults
         signalWeights: defaults.signalWeights,
         confidenceThreshold: defaults.confidenceThreshold,
-        regimeAwareness: defaults.regimeAwareness,
+        bullRegimeBehavior: defaults.bullRegimeBehavior,
+        bearRegimeBehavior: defaults.bearRegimeBehavior,
         earningsBehavior: defaults.earningsBehavior,
         dividendPreference: defaults.dividendPreference,
         shortInterestSignal: defaults.shortInterestSignal,
@@ -734,7 +740,8 @@ type AgentDataExtended = AgentData & {
     fundamentals: number;
   } | null;
   confidenceThreshold?: string | null;
-  regimeAwareness?: string | null;
+  bullRegimeBehavior?: string | null;
+  bearRegimeBehavior?: string | null;
   earningsBehavior?: string | null;
   dividendPreference?: string | null;
   shortInterestSignal?: string | null;
@@ -873,9 +880,12 @@ export function buildRebuildInitialState(agentData: AgentData): WizardState {
     confidenceThreshold:
       (agent.confidenceThreshold as ConfidenceThreshold | null) ??
       frameDefaults.confidenceThreshold,
-    regimeAwareness:
-      (agent.regimeAwareness as RegimeAwareness | null) ??
-      frameDefaults.regimeAwareness,
+    bullRegimeBehavior:
+      (agent.bullRegimeBehavior as RegimeBehavior | null) ??
+      frameDefaults.bullRegimeBehavior,
+    bearRegimeBehavior:
+      (agent.bearRegimeBehavior as RegimeBehavior | null) ??
+      frameDefaults.bearRegimeBehavior,
     earningsBehavior:
       (agent.earningsBehavior as EarningsBehavior | null) ??
       frameDefaults.earningsBehavior,

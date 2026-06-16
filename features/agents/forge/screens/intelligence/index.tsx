@@ -56,7 +56,8 @@ export default function Intelligence() {
 
           <Awareness
             visibleAdvisories={visibleAdvisories}
-            regimeAwareness={state.regimeAwareness}
+            bullRegimeBehavior={state.bullRegimeBehavior}
+            bearRegimeBehavior={state.bearRegimeBehavior}
             updateField={updateField}
             handleDismiss={handleDismiss}
           />

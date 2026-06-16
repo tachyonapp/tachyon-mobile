@@ -88,7 +88,8 @@ export default function Deployer() {
                 }
               : undefined,
             confidenceThreshold: state.confidenceThreshold ?? undefined,
-            regimeAwareness: state.regimeAwareness ?? undefined,
+            bullRegimeBehavior: state.bullRegimeBehavior ?? undefined,
+            bearRegimeBehavior: state.bearRegimeBehavior ?? undefined,
             earningsBehavior: state.earningsBehavior ?? undefined,
             subSectors:
               state.subSectors.length > 0 ? state.subSectors : undefined,
