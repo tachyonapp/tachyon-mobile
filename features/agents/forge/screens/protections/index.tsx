@@ -58,7 +58,7 @@ export default function Protections() {
       >
         <Pressable onPress={() => Keyboard.dismiss()}>
           <ForgeSection
-            title="Protections"
+            title="Guardrails"
             subtitle="Trading safety limits for your agent"
           >
             <></>

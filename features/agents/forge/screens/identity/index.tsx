@@ -70,20 +70,19 @@ export default function IdentityScreen() {
             <Draft resumeDraft={resumeDraft} startFresh={startFresh} />
           )}
 
-          <View style={styles.header}>
-            <ForgeSection
-              title="Identity"
-              subtitle="Your agents trading personality and strategy"
-            >
-              <></>
-            </ForgeSection>
+          <ForgeSection
+            title="Identity"
+            subtitle="Your agent's trading personality and strategy"
+          >
+            {/* <View style={styles.header}> */}
             <View style={styles.avatar}>
               <AgentAvatar
                 seed={state.avatarSeed}
                 backgroundColor={theme.inputBackground}
               />
             </View>
-          </View>
+            {/* </View> */}
+          </ForgeSection>
 
           <IdentityForm
             name={state.name}
@@ -154,17 +153,13 @@ export default function IdentityScreen() {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    padding: 16,
-    gap: 28,
+    paddingHorizontal: 16,
     paddingBottom: 16,
-  },
-  header: {
-    flexDirection: "row",
-    alignContent: "center",
-    justifyContent: "space-between",
-    alignItems: "center",
   },
   avatar: {
     marginTop: 35,
+    position: "absolute",
+    right: 0,
+    top: 10,
   },
 });
