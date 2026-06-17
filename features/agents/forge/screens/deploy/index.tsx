@@ -40,8 +40,10 @@ export default function Deployer() {
     try {
       const data = await createAgent(state);
 
-      await clearDraft();
-      router.replace("/(tabs)/feed");
+      if (data) {
+        await clearDraft();
+        router.replace("/(tabs)/feed");
+      }
     } catch (err) {
       const gqlErrors: { extensions?: { code?: string } }[] =
         (err as any)?.graphQLErrors ?? [];

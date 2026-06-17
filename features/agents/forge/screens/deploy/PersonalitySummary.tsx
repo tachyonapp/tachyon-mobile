@@ -1,6 +1,4 @@
-import { Colors } from "@/constants/theme";
 import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 import { formatEnumLabel } from "@/utils/format-enum-label";
 import {
   BotFrameName,
@@ -28,7 +26,6 @@ export const PersonalitySummary = ({
   agentBackground,
   proposalCommunicationStyle,
 }: PersonalitySummaryProps) => {
-  const theme = Colors[useColorScheme()];
   const frameConfig = frameName ? FRAME_CONFIG[frameName] : null;
 
   return (
