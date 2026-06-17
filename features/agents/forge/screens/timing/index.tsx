@@ -1,7 +1,7 @@
 import { useWizard } from "@/context/WizardContext";
 import { ForgeNavBar } from "@/features/agents/forge/components/ForgeNavBar";
 import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { Avoidance } from "./Avoidance";
@@ -11,6 +11,8 @@ import { Volatility } from "./Volatility";
 export default function Timing() {
   const { state, updateField, persistDraft, hasActiveTradingDay } = useWizard();
   const router = useRouter();
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
 
   const [dismissedAdvisories, setDismissedAdvisories] = useState<string[]>([]);
 
@@ -24,6 +26,10 @@ export default function Timing() {
 
   async function handleNext() {
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-7-model");
   }
 
@@ -73,6 +79,7 @@ export default function Timing() {
         onBack={handleBack}
         onNext={handleNext}
         nextDisabled={!hasActiveTradingDay}
+        nextLabel={isEditingFromReview ? "Save & Return" : undefined}
       />
     </>
   );

@@ -1,7 +1,7 @@
 import { useWizard } from "@/context/WizardContext";
 import { ForgeNavBar } from "@/features/agents/forge/components/ForgeNavBar";
 import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Dividend } from "./Dividend";
@@ -23,6 +23,8 @@ export default function Sectors() {
     noTickerOverlap,
   } = useWizard();
   const router = useRouter();
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
 
   const [sectorAttempted, setSectorAttempted] = useState(false);
 
@@ -45,6 +47,10 @@ export default function Sectors() {
     }
     if (!noTickerOverlap) return;
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-5-protection");
   }
 
@@ -129,6 +135,7 @@ export default function Sectors() {
         onBack={handleBack}
         onNext={handleNext}
         nextDisabled={nextBlocked}
+        nextLabel={isEditingFromReview ? "Save & Return" : undefined}
       />
     </>
   );

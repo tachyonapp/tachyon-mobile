@@ -4,7 +4,7 @@ import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
 import { BalanceDocument, type BalanceQuery } from "@/generated/graphql";
 import { useQuery } from "@apollo/client/react";
 import { FRAME_CONFIG } from "@tachyonapp/tachyon-queue-types/config";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Keyboard, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Engagement } from "./Engagement";
 import { Exit } from "./Exit";
@@ -13,6 +13,8 @@ import { SafetySystems } from "./SafetySystems";
 export default function Protections() {
   const { state, updateField, persistDraft } = useWizard();
   const router = useRouter();
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
 
   const { data: balanceData } = useQuery<BalanceQuery>(BalanceDocument, {
     fetchPolicy: "cache-first",
@@ -35,6 +37,10 @@ export default function Protections() {
 
   async function handleNext() {
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-6-timing");
   }
 
@@ -94,6 +100,7 @@ export default function Protections() {
         onBack={handleBack}
         onNext={handleNext}
         nextDisabled={!canAdvance}
+        nextLabel={isEditingFromReview ? "Save & Return" : undefined}
       />
     </>
   );

@@ -10,7 +10,7 @@ import {
 } from "@/features/agents/forge/components/ReactionPicker";
 import { Draft } from "@/features/agents/forge/draft";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Keyboard,
@@ -39,6 +39,8 @@ export default function IdentityScreen() {
   const router = useRouter();
   const theme = Colors[useColorScheme()];
   const [nameError, setNameError] = useState(false);
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
 
   const nameSet = state.name.trim().length > 0;
   const canAdvance = state.name.trim().length > 0 && state.frameName !== null;
@@ -49,6 +51,10 @@ export default function IdentityScreen() {
       return;
     }
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-2-trading-profile");
   }
 
@@ -137,7 +143,11 @@ export default function IdentityScreen() {
         </Pressable>
       </ScrollView>
 
-      <ForgeNavBar onNext={handleNext} nextDisabled={!canAdvance} />
+      <ForgeNavBar
+        onNext={handleNext}
+        nextDisabled={!canAdvance}
+        nextLabel={isEditingFromReview ? "Save & Return" : undefined}
+      />
     </>
   );
 }

@@ -19,7 +19,7 @@ export const Row = ({ label, value, muted }: RowProps) => {
       <Text
         style={[
           styles.rowValue,
-          { color: muted ? theme.textDisabled : theme.textPrimary },
+          { color: muted ? theme.textDisabled : theme.violet },
           muted && styles.rowValueMuted,
         ]}
       >
@@ -33,12 +33,12 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   rowLabel: {
-    fontSize: 13,
+    fontSize: 15,
   },
   rowValue: {
-    fontSize: 15,
-    fontWeight: "500",
-    lineHeight: 20,
+    fontSize: 13,
+    fontWeight: "700",
+    lineHeight: 25,
   },
   rowValueMuted: {
     fontStyle: "italic",

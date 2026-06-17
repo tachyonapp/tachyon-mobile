@@ -4,7 +4,7 @@ import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
 import { BalanceDocument, type BalanceQuery } from "@/generated/graphql";
 import { useQuery } from "@apollo/client/react";
 import { FRAME_CONFIG } from "@tachyonapp/tachyon-queue-types/config";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { Keyboard, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Allocation } from "./Allocation";
 import { Patience } from "./Patience";
@@ -14,6 +14,8 @@ import { Tempo } from "./Tempo";
 export default function TradingProfile() {
   const { state, updateField, persistDraft } = useWizard();
   const router = useRouter();
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
 
   const { data: balanceData } = useQuery<BalanceQuery>(BalanceDocument, {
     fetchPolicy: "cache-first",
@@ -29,6 +31,10 @@ export default function TradingProfile() {
 
   async function handleNext() {
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-3-intelligence");
   }
 
@@ -79,6 +85,7 @@ export default function TradingProfile() {
         onBack={handleBack}
         onNext={handleNext}
         nextDisabled={!combatComplete}
+        nextLabel={isEditingFromReview ? "Save & Return" : undefined}
       />
     </>
   );

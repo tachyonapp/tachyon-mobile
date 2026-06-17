@@ -1,7 +1,7 @@
 import { useWizard } from "@/context/WizardContext";
 import { ForgeNavBar } from "@/features/agents/forge/components/ForgeNavBar";
 import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
-import { DeploySummary } from "./DeploySummary";
+import { DeploySummary } from "./Summary";
 
 import { useCreateAgent } from "@/api/useCreateAgent";
 import { BrainType } from "@/generated/graphql";
