@@ -1,5 +1,6 @@
 import { Colors } from "@/constants/theme";
 import type { WizardState } from "@/context/WizardContext";
+import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Text, View } from "react-native";
 import { AllocationControl } from "./AllocationControl";
@@ -7,6 +8,7 @@ import { AllocationControl } from "./AllocationControl";
 const MIN_ALLOCATION_USD = 500;
 
 interface AllocationProps {
+  combatComplete: boolean;
   capitalAllocatedUsd: number;
   updateField: <K extends keyof WizardState>(
     field: K,
@@ -18,6 +20,7 @@ interface AllocationProps {
 }
 
 export const Allocation = ({
+  combatComplete,
   capitalAllocatedUsd,
   updateField,
   existingAllocationTotal,
@@ -32,21 +35,32 @@ export const Allocation = ({
     userCashBalance > 0 && availableBalance < MIN_ALLOCATION_USD;
 
   return (
-    <View>
-      {fullyAllocated ? (
-        <Text style={{ color: theme.warning, fontSize: 13 }}>
-          Your other agents have committed all available capital. Free up
-          allocation by editing or removing an existing agent, or deposit
-          additional funds.
-        </Text>
-      ) : (
-        <AllocationControl
-          value={capitalAllocatedUsd}
-          onChange={(v) => updateField("capitalAllocatedUsd", v)}
-          existingTotal={existingAllocationTotal}
-          userCashBalance={userCashBalance}
-        />
-      )}
-    </View>
+    <ForgeSection
+      title="Capital Allocation"
+      subtitle="How much capital should this agent deploy per position?"
+      tooltip={{
+        title: "Capital Allocation",
+        body: "This is the fixed dollar amount this agent can deploy in a single position. Your total allocated capital across all agents cannot exceed your account balance.",
+      }}
+      locked={!combatComplete}
+      lockedMessage="Set Trade Tempo first."
+    >
+      <View>
+        {fullyAllocated ? (
+          <Text style={{ color: theme.warning, fontSize: 13 }}>
+            Your other agents have committed all available capital. Free up
+            allocation by editing or removing an existing agent, or deposit
+            additional funds.
+          </Text>
+        ) : (
+          <AllocationControl
+            value={capitalAllocatedUsd}
+            onChange={(v) => updateField("capitalAllocatedUsd", v)}
+            existingTotal={existingAllocationTotal}
+            userCashBalance={userCashBalance}
+          />
+        )}
+      </View>
+    </ForgeSection>
   );
 };

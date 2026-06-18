@@ -1,6 +1,7 @@
 import { Colors } from "@/constants/theme";
 import type { WizardState } from "@/context/WizardContext";
 import { ForgeOptionCard } from "@/features/agents/forge/components/ForgeOptionCard";
+import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
 import { TradeTempo } from "@/generated/graphql";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { StyleSheet, Text, View } from "react-native";
@@ -46,24 +47,33 @@ export const Tempo = ({ tradeTempo, updateField }: TempoProps) => {
   const theme = Colors[useColorScheme()];
 
   return (
-    <View style={styles.subSection}>
-      {tradeTempo && (
-        <Text style={[styles.hint, { color: theme.electricBlue }]}>
-          {TEMPO_HINTS[tradeTempo]}
-        </Text>
-      )}
-      <View style={styles.optionList}>
-        {TEMPO_OPTIONS.map((opt) => (
-          <ForgeOptionCard
-            key={opt.value}
-            label={opt.label}
-            description={opt.description}
-            selected={tradeTempo === opt.value}
-            onSelect={() => updateField("tradeTempo", opt.value)}
-          />
-        ))}
+    <ForgeSection
+      title="Trade Tempo"
+      subtitle="Set trading frequency"
+      tooltip={{
+        title: "Trading Tempo",
+        body: "Controls how often your agent looks for new opportunities.",
+      }}
+    >
+      <View style={styles.subSection}>
+        {tradeTempo && (
+          <Text style={[styles.hint, { color: theme.electricBlue }]}>
+            {TEMPO_HINTS[tradeTempo]}
+          </Text>
+        )}
+        <View style={styles.optionList}>
+          {TEMPO_OPTIONS.map((opt) => (
+            <ForgeOptionCard
+              key={opt.value}
+              label={opt.label}
+              description={opt.description}
+              selected={tradeTempo === opt.value}
+              onSelect={() => updateField("tradeTempo", opt.value)}
+            />
+          ))}
+        </View>
       </View>
-    </View>
+    </ForgeSection>
   );
 };
 

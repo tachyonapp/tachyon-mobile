@@ -1,3 +1,4 @@
+import { EducationalTooltip } from "@/components/ui/EducationalTooltip";
 import { PillSlider } from "@/components/ui/PillSlider";
 import { Colors } from "@/constants/theme";
 import { ForgeOptionCard } from "@/features/agents/forge/components/ForgeOptionCard";
@@ -103,7 +104,7 @@ export function SafetySystems({
 
   return (
     <ForgeSection
-      title="Daily Loss Limit"
+      title="Safety Systems"
       subtitle="Configure safety limits to protect your allocated capital."
       tooltip={{
         title: "Safety Systems",
@@ -170,9 +171,15 @@ export function SafetySystems({
 
         {/* 3. Stop-loss style */}
         <View style={styles.section}>
-          <Text style={[styles.sectionLabel, { color: theme.textPrimary }]}>
-            Stop-Loss Style
-          </Text>
+          <View style={styles.labelRow}>
+            <Text style={[styles.sectionLabel, { color: theme.textPrimary }]}>
+              Stop-Loss Style
+            </Text>
+            <EducationalTooltip
+              title="What is a stop-loss?"
+              body="A stop-loss is a price level that automatically triggers an exit on a losing trade, capping how much you can lose on a single position. Once price falls to that level, your agent generates an exit proposal instead of waiting for conditions to improve. The style you choose below controls how that level behaves: fixed and immediate, adaptive to volatility, or trailing price to lock in gains as a trade moves in your favor."
+            />
+          </View>
           <View style={styles.optionCards}>
             {STOP_LOSS_OPTIONS.map((opt) => (
               <ForgeOptionCard
@@ -300,6 +307,11 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 15,
     fontWeight: "600",
+  },
+  labelRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   boundsHint: {
     fontSize: 12,

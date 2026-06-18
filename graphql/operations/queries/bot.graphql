@@ -34,7 +34,8 @@ query Bot($id: ID!) {
       fundamentals
     }
     confidenceThreshold
-    regimeAwareness
+    bullRegimeBehavior
+    bearRegimeBehavior
     earningsBehavior
     positionSizingMethod
     minRrRatio

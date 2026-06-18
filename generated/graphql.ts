@@ -4,7 +4,7 @@ import { RiskAttitude } from "@tachyonapp/tachyon-queue-types/config";
 import { TradeTempo } from "@tachyonapp/tachyon-queue-types/config";
 import { CombatPatience } from "@tachyonapp/tachyon-queue-types/config";
 import { ConfidenceThreshold } from "@tachyonapp/tachyon-queue-types/config";
-import { RegimeAwareness } from "@tachyonapp/tachyon-queue-types/config";
+import { RegimeBehavior } from "@tachyonapp/tachyon-queue-types/config";
 import { EarningsBehavior } from "@tachyonapp/tachyon-queue-types/config";
 import { DividendPreference } from "@tachyonapp/tachyon-queue-types/config";
 import { ShortInterestSignal } from "@tachyonapp/tachyon-queue-types/config";
@@ -83,8 +83,10 @@ export type Bot = {
   activePosition?: Maybe<Position>;
   agentBackground?: Maybe<Scalars["String"]["output"]>;
   avatarSeed?: Maybe<Scalars["String"]["output"]>;
+  bearRegimeBehavior?: Maybe<RegimeBehavior>;
   botBrainConfig?: Maybe<BotBrainConfig>;
   brain?: Maybe<BotBrainConfig>;
+  bullRegimeBehavior?: Maybe<RegimeBehavior>;
   /** Fixed dollar amount the agent may deploy in a single position. */
   capitalAllocatedUsd: Scalars["Float"]["output"];
   combatPatience?: Maybe<CombatPatience>;
@@ -114,7 +116,6 @@ export type Bot = {
   recoveryModeActiveUntil?: Maybe<Scalars["DateTime"]["output"]>;
   /** Recovery mode variant being enforced. Null if not in recovery. */
   recoveryModeApplied?: Maybe<Scalars["String"]["output"]>;
-  regimeAwareness?: Maybe<RegimeAwareness>;
   riskAttitude?: Maybe<RiskAttitude>;
   scanCapRemaining?: Maybe<Scalars["Int"]["output"]>;
   scanCapUsed?: Maybe<Scalars["Int"]["output"]>;
@@ -247,7 +248,9 @@ export type ConnectBrokerResult = Account | ValidationError;
 export type CreateBotInput = {
   agentBackground?: InputMaybe<Scalars["String"]["input"]>;
   avatarSeed: Scalars["String"]["input"];
+  bearRegimeBehavior?: InputMaybe<RegimeBehavior>;
   brain: BrainConfigInput;
+  bullRegimeBehavior?: InputMaybe<RegimeBehavior>;
   capitalAllocatedUsd: Scalars["Float"]["input"];
   colorway: Scalars["String"]["input"];
   combatPatience: CombatPatience;
@@ -270,7 +273,6 @@ export type CreateBotInput = {
   positionSizingMethod?: InputMaybe<PositionSizingMethod>;
   proposalCommunicationStyle?: InputMaybe<ProposalCommunicationStyle>;
   recoveryMode?: InputMaybe<RecoveryMode>;
-  regimeAwareness?: InputMaybe<RegimeAwareness>;
   riskAttitude: RiskAttitude;
   rulesOfEngagement: RulesOfEngagementInput;
   sectors: Array<SectorFilter>;
@@ -512,7 +514,7 @@ export type QueryProposalsArgs = {
 
 export { RecoveryMode };
 
-export { RegimeAwareness };
+export { RegimeBehavior };
 
 export { RiskAttitude };
 
@@ -917,7 +919,8 @@ export type BotQuery = {
     dividendPreference?: DividendPreference | null;
     shortInterestSignal?: ShortInterestSignal | null;
     confidenceThreshold?: ConfidenceThreshold | null;
-    regimeAwareness?: RegimeAwareness | null;
+    bullRegimeBehavior?: RegimeBehavior | null;
+    bearRegimeBehavior?: RegimeBehavior | null;
     earningsBehavior?: EarningsBehavior | null;
     positionSizingMethod?: PositionSizingMethod | null;
     minRrRatio?: number | null;
@@ -2308,7 +2311,11 @@ export const BotDocument = {
                 },
                 {
                   kind: "Field",
-                  name: { kind: "Name", value: "regimeAwareness" },
+                  name: { kind: "Name", value: "bullRegimeBehavior" },
+                },
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "bearRegimeBehavior" },
                 },
                 {
                   kind: "Field",

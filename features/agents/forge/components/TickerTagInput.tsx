@@ -1,5 +1,6 @@
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import * as Haptics from "expo-haptics";
 import React, { useRef, useState } from "react";
 import {
   StyleSheet,
@@ -18,8 +19,8 @@ interface TickerTagInputProps {
 }
 
 const TICKER_REGEX = /^[A-Z]{1,5}$/;
-const ADVISORY_MESSAGE =
-  "Symbol format looks valid — we'll confirm availability when your agent scans.";
+const FORMAT_HINT =
+  "We'll confirm each symbol's availability when your agent scans.";
 
 export function TickerTagInput({
   value,
@@ -32,9 +33,6 @@ export function TickerTagInput({
   const inputRef = useRef<TextInput>(null);
   const [inputText, setInputText] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
-  const [dismissedAdvisories, setDismissedAdvisories] = useState<string[]>([]);
-  // Which chip's advisory is currently expanded inline
-  const [expandedAdvisory, setExpandedAdvisory] = useState<string | null>(null);
 
   const atMax = value.length >= maxTickers;
 
@@ -52,6 +50,10 @@ export function TickerTagInput({
       return;
     }
 
+    if (process.env.EXPO_OS === "ios") {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+
     onChange([...value, normalized]);
     setInputText("");
     setInputError(null);
@@ -59,25 +61,9 @@ export function TickerTagInput({
 
   const handleRemove = (ticker: string) => {
     onChange(value.filter((t) => t !== ticker));
-    setDismissedAdvisories((prev) => prev.filter((t) => t !== ticker));
-    if (expandedAdvisory === ticker) setExpandedAdvisory(null);
-  };
-
-  const handleAdvisoryToggle = (ticker: string) => {
-    if (expandedAdvisory === ticker) {
-      setExpandedAdvisory(null);
-    } else {
-      setExpandedAdvisory(ticker);
-    }
-  };
-
-  const handleAdvisoryDismiss = (ticker: string) => {
-    setDismissedAdvisories((prev) => [...prev, ticker]);
-    setExpandedAdvisory(null);
   };
 
   const isOverlapping = (ticker: string) => overlappingTickers.includes(ticker);
-  const hasAdvisory = (ticker: string) => !dismissedAdvisories.includes(ticker);
 
   return (
     <View style={styles.container}>
@@ -96,7 +82,6 @@ export function TickerTagInput({
         <View style={styles.chipWrap}>
           {value.map((ticker) => {
             const overlapping = isOverlapping(ticker);
-            const advisory = hasAdvisory(ticker);
             return (
               <View
                 key={ticker}
@@ -109,19 +94,6 @@ export function TickerTagInput({
                 <Text style={[styles.chipText, { color: theme.electricBlue }]}>
                   {ticker}
                 </Text>
-
-                {/* Advisory badge — shown if not dismissed and not overlapping */}
-                {advisory && !overlapping && (
-                  <TouchableOpacity
-                    onPress={() => handleAdvisoryToggle(ticker)}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
-                    style={styles.advisoryBadge}
-                  >
-                    <Text style={[styles.advisoryBadgeText, { color: theme.warning }]}>
-                      !
-                    </Text>
-                  </TouchableOpacity>
-                )}
 
                 {/* Remove button — 44×44pt touch target via hitSlop */}
                 <TouchableOpacity
@@ -136,12 +108,14 @@ export function TickerTagInput({
               </View>
             );
           })}
+        </View>
 
-          {/* Text input — inline with chips */}
-          {!atMax && (
+        {/* Entry row — text input + explicit Add button (don't rely on the keyboard's return key alone) */}
+        {!atMax && (
+          <View style={styles.entryRow}>
             <TextInput
               ref={inputRef}
-              style={[styles.textInput, { color: theme.textPrimary }]}
+              style={[styles.textInput, styles.entryInput, { color: theme.textPrimary }]}
               value={inputText}
               onChangeText={(t) => {
                 setInputText(t.toUpperCase());
@@ -156,21 +130,53 @@ export function TickerTagInput({
               maxLength={5}
               blurOnSubmit={false}
             />
-          )}
-        </View>
+            <TouchableOpacity
+              onPress={handleSubmit}
+              disabled={!inputText.trim()}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${label} ticker`}
+              style={[
+                styles.addButton,
+                {
+                  backgroundColor: inputText.trim()
+                    ? theme.electricBlue
+                    : theme.surface,
+                  borderColor: theme.inputBorder,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.addButtonText,
+                  { color: inputText.trim() ? "#FFFFFF" : theme.textDisabled },
+                ]}
+              >
+                Add
+              </Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Format validation error — kept inside the bordered box, directly under the active field */}
+        {inputError && (
+          <Text style={[styles.errorText, { color: theme.danger }]}>
+            {inputError}
+          </Text>
+        )}
       </View>
+
+      {/* One-time format hint — informational, not a per-ticker warning */}
+      {!atMax && (
+        <Text style={[styles.hint, { color: theme.textSecondary }]}>
+          {FORMAT_HINT}
+        </Text>
+      )}
 
       {/* Cap reached message */}
       {atMax && (
         <Text style={[styles.hint, { color: theme.textSecondary }]}>
           Maximum {maxTickers} tickers reached
-        </Text>
-      )}
-
-      {/* Format validation error */}
-      {inputError && (
-        <Text style={[styles.errorText, { color: theme.danger }]}>
-          {inputError}
         </Text>
       )}
 
@@ -180,28 +186,6 @@ export function TickerTagInput({
           This ticker is also in your opposing list — remove it from one to
           continue
         </Text>
-      )}
-
-      {/* Expanded advisory message */}
-      {expandedAdvisory && hasAdvisory(expandedAdvisory) && (
-        <View
-          style={[
-            styles.advisoryMessage,
-            { backgroundColor: theme.surface, borderColor: theme.warning },
-          ]}
-        >
-          <Text style={[styles.advisoryText, { color: theme.textSecondary }]}>
-            {ADVISORY_MESSAGE}
-          </Text>
-          <TouchableOpacity
-            onPress={() => handleAdvisoryDismiss(expandedAdvisory)}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Text style={[styles.advisoryDismiss, { color: theme.textDisabled }]}>
-              ×
-            </Text>
-          </TouchableOpacity>
-        </View>
       )}
     </View>
   );
@@ -220,12 +204,30 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 10,
     minHeight: 48,
+    gap: 8,
   },
   chipWrap: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 8,
     alignItems: "center",
+  },
+  entryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  addButton: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    minHeight: 36,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addButtonText: {
+    fontSize: 13,
+    fontWeight: "700",
   },
   chip: {
     flexDirection: "row",
@@ -245,13 +247,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 0.5,
   },
-  advisoryBadge: {
-    paddingHorizontal: 2,
-  },
-  advisoryBadgeText: {
-    fontSize: 12,
-    fontWeight: "700",
-  },
   removeButton: {
     paddingHorizontal: 2,
   },
@@ -264,32 +259,17 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     letterSpacing: 0.5,
-    minWidth: 60,
     height: 28,
     padding: 0,
+  },
+  entryInput: {
+    flex: 1,
+    minWidth: 0,
   },
   hint: {
     fontSize: 12,
   },
   errorText: {
     fontSize: 12,
-  },
-  advisoryMessage: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 8,
-    padding: 10,
-    borderRadius: 8,
-    borderLeftWidth: 3,
-  },
-  advisoryText: {
-    flex: 1,
-    fontSize: 12,
-    lineHeight: 17,
-  },
-  advisoryDismiss: {
-    fontSize: 16,
-    fontWeight: "400",
-    lineHeight: 18,
   },
 });

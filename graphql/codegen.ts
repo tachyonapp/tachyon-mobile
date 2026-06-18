@@ -28,8 +28,8 @@ const config: CodegenConfig = {
             "@tachyonapp/tachyon-queue-types/config#CombatPatience",
           ConfidenceThreshold:
             "@tachyonapp/tachyon-queue-types/config#ConfidenceThreshold",
-          RegimeAwareness:
-            "@tachyonapp/tachyon-queue-types/config#RegimeAwareness",
+          RegimeBehavior:
+            "@tachyonapp/tachyon-queue-types/config#RegimeBehavior",
           EarningsBehavior:
             "@tachyonapp/tachyon-queue-types/config#EarningsBehavior",
           DividendPreference:

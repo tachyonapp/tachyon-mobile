@@ -29,20 +29,14 @@ export function AllocationControl({
 }: AllocationControlProps) {
   const theme = Colors[useColorScheme()];
   const [customMode, setCustomMode] = useState(!PRESETS.includes(value));
-  const [customInput, setCustomInput] = useState(String(value));
+  const [rawDigits, setRawDigits] = useState(value > 0 ? String(value) : "");
 
   const availableBalance = Math.max(0, userCashBalance - existingTotal);
 
-  const existingFrac =
-    userCashBalance > 0 ? Math.min(existingTotal / userCashBalance, 1) : 0;
-  const currentFrac =
-    userCashBalance > 0
-      ? Math.min(value / userCashBalance, Math.max(0, 1 - existingFrac))
-      : 0;
-  const availableFrac = Math.max(0, 1 - existingFrac - currentFrac);
-
-  function handleCustomEnd() {
-    const parsed = parseFloat(customInput.replace(/[^0-9.]/g, ""));
+  function handleAmountChange(text: string) {
+    const digits = text.replace(/[^0-9]/g, "");
+    setRawDigits(digits);
+    const parsed = parseInt(digits, 10);
     if (!isNaN(parsed) && parsed > 0) {
       onChange(parsed);
     }
@@ -50,62 +44,6 @@ export function AllocationControl({
 
   return (
     <View style={styles.container}>
-      <View style={styles.energyBar}>
-        {existingFrac > 0 && (
-          <View
-            style={[
-              styles.segment,
-              { flex: existingFrac, backgroundColor: theme.warning },
-            ]}
-          />
-        )}
-        {currentFrac > 0 && (
-          <View
-            style={[
-              styles.segment,
-              { flex: currentFrac, backgroundColor: theme.electricBlue },
-            ]}
-          />
-        )}
-        {availableFrac > 0 && (
-          <View
-            style={[
-              styles.segment,
-              { flex: availableFrac, backgroundColor: theme.surface },
-            ]}
-          />
-        )}
-      </View>
-
-      <View style={styles.legend}>
-        {existingTotal > 0 && (
-          <View style={styles.legendItem}>
-            <View
-              style={[styles.legendDot, { backgroundColor: theme.warning }]}
-            />
-            <Text style={[styles.legendText, { color: theme.textSecondary }]}>
-              Other agents {formatUsd(existingTotal)}
-            </Text>
-          </View>
-        )}
-        <View style={styles.legendItem}>
-          <View
-            style={[styles.legendDot, { backgroundColor: theme.electricBlue }]}
-          />
-          <Text style={[styles.legendText, { color: theme.textSecondary }]}>
-            This agent {formatUsd(value)}
-          </Text>
-        </View>
-        <View style={styles.legendItem}>
-          <View
-            style={[styles.legendDot, { backgroundColor: theme.inputBorder }]}
-          />
-          <Text style={[styles.legendText, { color: theme.textSecondary }]}>
-            Available {formatUsd(availableBalance)}
-          </Text>
-        </View>
-      </View>
-
       <View style={styles.presets}>
         {PRESETS.map((preset) => (
           <ForgeOptionCard
@@ -131,7 +69,7 @@ export function AllocationControl({
           selected={customMode}
           onSelect={() => {
             setCustomMode(true);
-            setCustomInput(String(value));
+            setRawDigits(value > 0 ? String(value) : "");
           }}
         />
       </View>
@@ -150,13 +88,11 @@ export function AllocationControl({
                 backgroundColor: theme.inputBackground,
               },
             ]}
-            value={customInput}
-            onChangeText={setCustomInput}
-            onEndEditing={handleCustomEnd}
-            onBlur={handleCustomEnd}
-            placeholder="e.g. 3000"
+            value={rawDigits ? Number(rawDigits).toLocaleString("en-US") : ""}
+            onChangeText={handleAmountChange}
+            placeholder="e.g. 3,000"
             placeholderTextColor={theme.textDisabled}
-            keyboardType="decimal-pad"
+            keyboardType="number-pad"
             returnKeyType="done"
             autoFocus
           />
@@ -174,17 +110,6 @@ export function AllocationControl({
 
 const styles = StyleSheet.create({
   container: { gap: 12, marginTop: 15 },
-  energyBar: {
-    flexDirection: "row",
-    height: 8,
-    borderRadius: 4,
-    overflow: "hidden",
-  },
-  segment: { height: "100%" },
-  legend: { flexDirection: "row", gap: 16, flexWrap: "wrap" },
-  legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
-  legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { fontSize: 12 },
   presets: { gap: 8 },
   customInputRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   currencySymbol: { fontSize: 20, fontWeight: "600" },

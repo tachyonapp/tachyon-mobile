@@ -1,5 +1,6 @@
 import type { WizardState } from "@/context/WizardContext";
 import { ForgeOptionCard } from "@/features/agents/forge/components/ForgeOptionCard";
+import { ForgeSection } from "@/features/agents/forge/components/ForgeSection";
 import { RiskAttitude } from "@/generated/graphql";
 import { StyleSheet, View } from "react-native";
 
@@ -34,21 +35,33 @@ const RISK_OPTIONS: {
   },
 ];
 
-export const RiskProfile = ({ updateField, riskAttitude }: RiskProfileProps) => {
+export const RiskProfile = ({
+  updateField,
+  riskAttitude,
+}: RiskProfileProps) => {
   return (
-    <View style={styles.subSection}>
-      <View style={styles.optionList}>
-        {RISK_OPTIONS.map((opt) => (
-          <ForgeOptionCard
-            key={opt.value}
-            label={opt.label}
-            description={opt.description}
-            selected={riskAttitude === opt.value}
-            onSelect={() => updateField("riskAttitude", opt.value)}
-          />
-        ))}
+    <ForgeSection
+      title="Risk Attitude"
+      subtitle="Set risk tolerance"
+      tooltip={{
+        title: "Risk Attitude",
+        body: "Controls how large each position is relative to your agents's allocated capital.",
+      }}
+    >
+      <View style={styles.subSection}>
+        <View style={styles.optionList}>
+          {RISK_OPTIONS.map((opt) => (
+            <ForgeOptionCard
+              key={opt.value}
+              label={opt.label}
+              description={opt.description}
+              selected={riskAttitude === opt.value}
+              onSelect={() => updateField("riskAttitude", opt.value)}
+            />
+          ))}
+        </View>
       </View>
-    </View>
+    </ForgeSection>
   );
 };
 

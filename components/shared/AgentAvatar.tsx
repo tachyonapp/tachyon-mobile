@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 
-const AVATAR_SIZE = 60;
+const AVATAR_SIZE = 40;
 
 interface AgentAvatarProps {
   seed: string | null;

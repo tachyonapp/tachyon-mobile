@@ -1,9 +1,9 @@
 import { useWizard } from "@/context/WizardContext";
 import { ForgeNavBar } from "@/features/agents/forge/components/ForgeNavBar";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import React, { useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet } from "react-native";
-import { Awareness } from "./Awareness";
+import { Conditions } from "./Conditions";
 import { Confidence } from "./Confidence";
 import { Earnings } from "./Earnings";
 import { SignalWeights } from "./SignalWeights";
@@ -11,6 +11,8 @@ import { SignalWeights } from "./SignalWeights";
 export default function Intelligence() {
   const { state, updateField, persistDraft, signalWeightsValid } = useWizard();
   const router = useRouter();
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
   const [dismissedAdvisories, setDismissedAdvisories] = useState<string[]>([]);
 
   const visibleAdvisories = state.activeAdvisories.filter(
@@ -23,6 +25,10 @@ export default function Intelligence() {
 
   async function handleNext() {
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-4-sectors");
   }
 
@@ -54,9 +60,10 @@ export default function Intelligence() {
             handleDismiss={handleDismiss}
           />
 
-          <Awareness
+          <Conditions
             visibleAdvisories={visibleAdvisories}
-            regimeAwareness={state.regimeAwareness}
+            bullRegimeBehavior={state.bullRegimeBehavior}
+            bearRegimeBehavior={state.bearRegimeBehavior}
             updateField={updateField}
             handleDismiss={handleDismiss}
           />
@@ -74,6 +81,7 @@ export default function Intelligence() {
         onBack={handleBack}
         onNext={handleNext}
         nextDisabled={!signalWeightsValid}
+        nextLabel={isEditingFromReview ? "Save & Return" : undefined}
       />
     </>
   );

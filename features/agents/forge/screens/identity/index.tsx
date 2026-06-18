@@ -10,7 +10,7 @@ import {
 } from "@/features/agents/forge/components/ReactionPicker";
 import { Draft } from "@/features/agents/forge/draft";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Keyboard,
@@ -39,6 +39,8 @@ export default function IdentityScreen() {
   const router = useRouter();
   const theme = Colors[useColorScheme()];
   const [nameError, setNameError] = useState(false);
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
 
   const nameSet = state.name.trim().length > 0;
   const canAdvance = state.name.trim().length > 0 && state.frameName !== null;
@@ -49,6 +51,10 @@ export default function IdentityScreen() {
       return;
     }
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-2-trading-profile");
   }
 
@@ -64,20 +70,19 @@ export default function IdentityScreen() {
             <Draft resumeDraft={resumeDraft} startFresh={startFresh} />
           )}
 
-          <View style={styles.header}>
-            <ForgeSection
-              title="Identity"
-              subtitle="Your agents trading personality and strategy"
-            >
-              <></>
-            </ForgeSection>
+          <ForgeSection
+            title="Identity"
+            subtitle="Your agent's trading personality and strategy"
+          >
+            {/* <View style={styles.header}> */}
             <View style={styles.avatar}>
               <AgentAvatar
                 seed={state.avatarSeed}
                 backgroundColor={theme.inputBackground}
               />
             </View>
-          </View>
+            {/* </View> */}
+          </ForgeSection>
 
           <IdentityForm
             name={state.name}
@@ -137,24 +142,24 @@ export default function IdentityScreen() {
         </Pressable>
       </ScrollView>
 
-      <ForgeNavBar onNext={handleNext} nextDisabled={!canAdvance} />
+      <ForgeNavBar
+        onNext={handleNext}
+        nextDisabled={!canAdvance}
+        nextLabel={isEditingFromReview ? "Save & Return" : undefined}
+      />
     </>
   );
 }
 
 const styles = StyleSheet.create({
   scrollContent: {
-    padding: 16,
-    gap: 28,
+    paddingHorizontal: 16,
     paddingBottom: 16,
-  },
-  header: {
-    flexDirection: "row",
-    alignContent: "center",
-    justifyContent: "space-between",
-    alignItems: "center",
   },
   avatar: {
     marginTop: 35,
+    position: "absolute",
+    right: 0,
+    top: 10,
   },
 });

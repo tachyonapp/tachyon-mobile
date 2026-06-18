@@ -4,7 +4,7 @@ import { ForgeNavBar } from "@/features/agents/forge/components/ForgeNavBar";
 import { Colors } from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { BrainType } from "@/generated/graphql";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Subscription } from "./Subscription";
@@ -12,6 +12,8 @@ import { Subscription } from "./Subscription";
 export default function Model() {
   const { state, updateBrain, updateField, brainCatalog, persistDraft } = useWizard();
   const router = useRouter();
+  const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
+  const isEditingFromReview = fromReview === "1";
   const theme = Colors[useColorScheme()];
 
   const [isKeyValidated, setIsKeyValidated] = useState(false);
@@ -31,6 +33,10 @@ export default function Model() {
 
   async function handleNext() {
     await persistDraft();
+    if (isEditingFromReview) {
+      router.back();
+      return;
+    }
     router.push("/(agent-forge)/step-8-review");
   }
 
@@ -88,7 +94,7 @@ export default function Model() {
         onBack={handleBack}
         onNext={handleNext}
         nextDisabled={!canAdvance}
-        nextLabel="Review"
+        nextLabel={isEditingFromReview ? "Save & Return" : "Review"}
       />
 
       {isByok && provider && (
