@@ -5,16 +5,27 @@ import { BalanceDocument, type BalanceQuery } from "@/generated/graphql";
 import { useQuery } from "@apollo/client/react";
 import { FRAME_CONFIG } from "@tachyonapp/tachyon-queue-types/config";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { Keyboard, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Engagement } from "./Engagement";
 import { Exit } from "./Exit";
 import { SafetySystems } from "./SafetySystems";
+import { SizingRisk } from "./SizingRisk";
 
 export default function Protections() {
   const { state, updateField, persistDraft } = useWizard();
   const router = useRouter();
   const { fromReview } = useLocalSearchParams<{ fromReview?: string }>();
   const isEditingFromReview = fromReview === "1";
+  const [dismissedAdvisories, setDismissedAdvisories] = useState<string[]>([]);
+
+  const visibleAdvisories = state.activeAdvisories.filter(
+    (a) => !dismissedAdvisories.includes(a.code),
+  );
+
+  const handleDismiss = (code: string) => {
+    setDismissedAdvisories((prev) => [...prev, code]);
+  };
 
   const { data: balanceData } = useQuery<BalanceQuery>(BalanceDocument, {
     fetchPolicy: "cache-first",
@@ -92,6 +103,17 @@ export default function Protections() {
             rulesOfEngagement={state.rulesOfEngagement}
             updateField={updateField}
             stopLossSet={stopLossSet}
+          />
+
+          <SizingRisk
+            positionSizingMethod={state.positionSizingMethod}
+            minRrRatio={state.minRrRatio}
+            maxDrawdownProtectionPct={state.maxDrawdownProtectionPct}
+            recoveryMode={state.recoveryMode}
+            frameConfig={frameConfig}
+            updateField={updateField}
+            visibleAdvisories={visibleAdvisories}
+            handleDismiss={handleDismiss}
           />
         </Pressable>
       </ScrollView>
