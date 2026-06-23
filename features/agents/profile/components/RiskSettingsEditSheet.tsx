@@ -21,7 +21,10 @@ type Agent = NonNullable<BotQuery["bot"]>;
 
 type MinRrRatio = 1.5 | 2.0 | 2.5 | 3.0;
 
-type RiskSettingsField = "positionSizingMethod" | "minRrRatio" | "recoveryMode";
+export type RiskSettingsField =
+  | "positionSizingMethod"
+  | "minRrRatio"
+  | "recoveryMode";
 
 const POSITION_SIZING_OPTIONS: {
   value: PositionSizingMethod;

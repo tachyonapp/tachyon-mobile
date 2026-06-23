@@ -2,9 +2,16 @@ import { IconSymbol } from "@/components/shared/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { type BotQuery } from "@/generated/graphql";
 import { useColorScheme } from "@/hooks/use-color-scheme";
+import { formatArray } from "@/utils/format-array";
+import { formatPct } from "@/utils/format-pct";
 import React, { memo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { EditableStatRow } from "./EditableStatRow";
 import { PrimaryButton } from "./PrimaryButton";
+import {
+  RiskSettingsEditSheet,
+  type RiskSettingsField,
+} from "./RiskSettingsEditSheet";
 import { Section } from "./Section";
 import { StatRow } from "./StatRow";
 
@@ -15,26 +22,12 @@ interface AdvancedConfigSectionProps {
   onRebuild: () => void;
 }
 
-function formatSignalWeights(
-  sw: Agent["signalWeights"],
-): string {
+function formatSignalWeights(sw: Agent["signalWeights"]): string {
   if (!sw) return "—";
   const t = sw.technicals ?? 0;
   const n = sw.news ?? 0;
   const f = sw.fundamentals ?? 0;
   return `Technicals ${t}% / News ${n}% / Fundamentals ${f}%`;
-}
-
-function formatPctFloat(val: number | null | undefined): string {
-  if (val == null) return "—";
-  return `${(val * 100).toFixed(1)}%`;
-}
-
-function formatArray(
-  arr: readonly string[] | null | undefined,
-): string {
-  if (!arr || arr.length === 0) return "—";
-  return arr.join(", ");
 }
 
 function fmt(val: string | null | undefined): string {
@@ -74,6 +67,9 @@ const AdvancedConfigSection = memo(function AdvancedConfigSection({
 }: AdvancedConfigSectionProps) {
   const theme = Colors[useColorScheme()];
   const [isExpanded, setIsExpanded] = useState(false);
+  const [editingField, setEditingField] = useState<RiskSettingsField | null>(
+    null,
+  );
 
   return (
     <View style={[styles.wrapper, { backgroundColor: theme.surface }]}>
@@ -95,10 +91,6 @@ const AdvancedConfigSection = memo(function AdvancedConfigSection({
 
       {isExpanded && (
         <View style={styles.expandedContent}>
-          <Text style={[styles.editNote, { color: theme.textSecondary }]}>
-            Edit trading parameters via Rebuild
-          </Text>
-
           {isEmptyState(agent) ? (
             /* Empty state — pre-8b agent */
             <View style={styles.emptyState}>
@@ -108,9 +100,7 @@ const AdvancedConfigSection = memo(function AdvancedConfigSection({
                   { backgroundColor: theme.inputBorder + "33" },
                 ]}
               />
-              <Text
-                style={[styles.emptyTitle, { color: theme.textPrimary }]}
-              >
+              <Text style={[styles.emptyTitle, { color: theme.textPrimary }]}>
                 Upgrade to Advanced Settings via Rebuild
               </Text>
               <PrimaryButton
@@ -182,30 +172,34 @@ const AdvancedConfigSection = memo(function AdvancedConfigSection({
 
               {/* Sizing & Risk */}
               <Section title="SIZING & RISK" theme={theme}>
-                <StatRow
+                <EditableStatRow
                   label="Sizing Method"
                   value={fmt(agent.positionSizingMethod)}
                   theme={theme}
+                  onPress={() => setEditingField("positionSizingMethod")}
                 />
-                <StatRow
+                <EditableStatRow
                   label="Min R/R"
                   value={
-                    agent.minRrRatio != null
-                      ? String(agent.minRrRatio)
-                      : "—"
+                    agent.minRrRatio != null ? String(agent.minRrRatio) : "—"
                   }
                   theme={theme}
+                  onPress={() => setEditingField("minRrRatio")}
                 />
-                <StatRow
-                  label="Max Drawdown"
-                  value={formatPctFloat(agent.maxDrawdownProtectionPct)}
-                  theme={theme}
-                />
-                <StatRow
+                <EditableStatRow
                   label="Recovery Mode"
                   value={fmt(agent.recoveryMode)}
                   theme={theme}
+                  onPress={() => setEditingField("recoveryMode")}
                 />
+                <StatRow
+                  label="Max Drawdown"
+                  value={formatPct(agent.maxDrawdownProtectionPct)}
+                  theme={theme}
+                />
+                <Text style={[styles.editNote, { color: theme.textSecondary }]}>
+                  Edit trading parameters via Rebuild
+                </Text>
               </Section>
 
               {/* Timing & Schedule */}
@@ -254,6 +248,13 @@ const AdvancedConfigSection = memo(function AdvancedConfigSection({
           )}
         </View>
       )}
+
+      <RiskSettingsEditSheet
+        agent={agent}
+        field={editingField ?? "positionSizingMethod"}
+        visible={editingField !== null}
+        onDismiss={() => setEditingField(null)}
+      />
     </View>
   );
 });
@@ -284,7 +285,7 @@ const styles = StyleSheet.create({
   editNote: {
     fontSize: 12,
     fontStyle: "italic",
-    marginBottom: 4,
+    marginTop: 4,
   },
   emptyState: {
     alignItems: "center",
