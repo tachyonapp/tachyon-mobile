@@ -41,6 +41,11 @@ const POSITION_SIZING_OPTIONS: {
   },
 ];
 
+// TODO: 1.5/2.0/2.5/3.0 is duplicated across this file, RiskSettingsEditSheet.tsx,
+// tachyon-api's bot.mutations.ts, and tachyon-db's chk_min_rr_ratio CHECK constraint.
+// Single source of truth should be a value-level export from tachyon-queue-types
+// (which already owns FrameDefaults.minRrRatio's 1.5|2.0|2.5|3.0 union type) — import
+// it here instead of re-declaring the literal array.
 const MIN_RR_RATIO_OPTIONS = [1.5, 2.0, 2.5, 3.0] as const;
 
 const RECOVERY_MODE_OPTIONS: { value: RecoveryMode; label: string }[] = [

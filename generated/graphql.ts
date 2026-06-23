@@ -353,6 +353,7 @@ export type Mutation = {
   selectTier?: Maybe<SelectTierResult>;
   skipProposal?: Maybe<SkipProposalResult>;
   updateAgentIdentity?: Maybe<UpdateAgentIdentityResult>;
+  updateAgentRiskSettings?: Maybe<UpdateAgentRiskSettingsResult>;
   updateBotBrain?: Maybe<UpdateBotBrainResult>;
   validateBrainKey?: Maybe<ValidateBrainKeyResult>;
 };
@@ -394,6 +395,11 @@ export type MutationSkipProposalArgs = {
 export type MutationUpdateAgentIdentityArgs = {
   id: Scalars["ID"]["input"];
   input: UpdateAgentIdentityInput;
+};
+
+export type MutationUpdateAgentRiskSettingsArgs = {
+  id: Scalars["ID"]["input"];
+  input: UpdateAgentRiskSettingsInput;
 };
 
 export type MutationUpdateBotBrainArgs = {
@@ -620,6 +626,17 @@ export type UpdateAgentIdentityResult = {
   bot?: Maybe<Bot>;
 };
 
+export type UpdateAgentRiskSettingsInput = {
+  minRrRatio: Scalars["Float"]["input"];
+  positionSizingMethod: PositionSizingMethod;
+  recoveryMode: RecoveryMode;
+};
+
+export type UpdateAgentRiskSettingsResult = {
+  __typename?: "UpdateAgentRiskSettingsResult";
+  bot?: Maybe<Bot>;
+};
+
 export type UpdateBotBrainInput = {
   modelVariant: Scalars["String"]["input"];
 };
@@ -832,6 +849,25 @@ export type UpdateAgentIdentityMutation = {
       proposalCommunicationStyle?: ProposalCommunicationStyle | null;
       winReaction?: string | null;
       lossReaction?: string | null;
+    } | null;
+  } | null;
+};
+
+export type UpdateAgentRiskSettingsMutationVariables = Exact<{
+  id: Scalars["ID"]["input"];
+  input: UpdateAgentRiskSettingsInput;
+}>;
+
+export type UpdateAgentRiskSettingsMutation = {
+  __typename?: "Mutation";
+  updateAgentRiskSettings?: {
+    __typename?: "UpdateAgentRiskSettingsResult";
+    bot?: {
+      __typename?: "Bot";
+      id?: string | null;
+      positionSizingMethod?: PositionSizingMethod | null;
+      minRrRatio?: number | null;
+      recoveryMode?: RecoveryMode | null;
     } | null;
   } | null;
 };
@@ -1950,6 +1986,97 @@ export const UpdateAgentIdentityDocument = {
 } as unknown as DocumentNode<
   UpdateAgentIdentityMutation,
   UpdateAgentIdentityMutationVariables
+>;
+export const UpdateAgentRiskSettingsDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "UpdateAgentRiskSettings" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "id" } },
+          type: {
+            kind: "NonNullType",
+            type: { kind: "NamedType", name: { kind: "Name", value: "ID" } },
+          },
+        },
+        {
+          kind: "VariableDefinition",
+          variable: {
+            kind: "Variable",
+            name: { kind: "Name", value: "input" },
+          },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "UpdateAgentRiskSettingsInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "updateAgentRiskSettings" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "id" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "id" },
+                },
+              },
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "input" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "input" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                {
+                  kind: "Field",
+                  name: { kind: "Name", value: "bot" },
+                  selectionSet: {
+                    kind: "SelectionSet",
+                    selections: [
+                      { kind: "Field", name: { kind: "Name", value: "id" } },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "positionSizingMethod" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "minRrRatio" },
+                      },
+                      {
+                        kind: "Field",
+                        name: { kind: "Name", value: "recoveryMode" },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  UpdateAgentRiskSettingsMutation,
+  UpdateAgentRiskSettingsMutationVariables
 >;
 export const UpdateBotBrainDocument = {
   kind: "Document",

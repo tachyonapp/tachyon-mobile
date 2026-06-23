@@ -1,0 +1,13 @@
+mutation UpdateAgentRiskSettings(
+  $id: ID!
+  $input: UpdateAgentRiskSettingsInput!
+) {
+  updateAgentRiskSettings(id: $id, input: $input) {
+    bot {
+      id
+      positionSizingMethod
+      minRrRatio
+      recoveryMode
+    }
+  }
+}
