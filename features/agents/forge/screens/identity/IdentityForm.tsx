@@ -52,7 +52,7 @@ export const IdentityForm = ({
           onFocus={() => setNameFocused(true)}
           onBlur={() => setNameFocused(false)}
           maxLength={MAX_NAME_LENGTH}
-          placeholder="e.g. Iron Scout"
+          placeholder="e.g. Iron Catalyst"
           placeholderTextColor={theme.textDisabled}
           returnKeyType="done"
           selectTextOnFocus={false}

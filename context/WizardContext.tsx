@@ -778,7 +778,7 @@ type AgentDataExtended = AgentData & {
 /**
  * Builds a complete WizardState for the Rebuild flow.
  * Uses agent data values when available; falls back to FRAME_CONFIG defaults.
- * Falls back to SCOUT defaults if frameName is unrecognized and logs a warning.
+ * Falls back to CATALYST defaults if frameName is unrecognized and logs a warning.
  * Fields not yet in the bot query (pre-Task 14 codegen) fall back to frame defaults.
  */
 export function buildRebuildInitialState(agentData: AgentData): WizardState {
@@ -787,11 +787,11 @@ export function buildRebuildInitialState(agentData: AgentData): WizardState {
 
   let frameDefaults = frameName ? FRAME_CONFIG[frameName]?.defaults : null;
   if (!frameDefaults) {
-    // Data integrity issue — fall back to SCOUT defaults
+    // Data integrity issue — fall back to CATALYST defaults
     console.warn(
-      `buildRebuildInitialState: unrecognized frameName "${frameName}" for bot ${agent.id}. Falling back to SCOUT defaults.`,
+      `buildRebuildInitialState: unrecognized frameName "${frameName}" for bot ${agent.id}. Falling back to CATALYST defaults.`,
     );
-    frameDefaults = FRAME_CONFIG[BotFrameName.SCOUT].defaults;
+    frameDefaults = FRAME_CONFIG[BotFrameName.CATALYST].defaults;
   }
 
   const frameColorway = frameName
